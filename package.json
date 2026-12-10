@@ -1,0 +1,13 @@
+{
+  "name": "stickvid",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kit video stickman 3D berbasis kode (Three.js) → mp4",
+  "scripts": {
+    "preview": "node server.mjs",
+    "render": "node render.mjs",
+    "still": "node render.mjs --still 1"
+  },
+  "dependencies": { "playwright": "^1.50.0" }
+}

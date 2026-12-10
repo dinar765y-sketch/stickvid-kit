@@ -1,0 +1,29 @@
+name: Unpack stickvid kit
+# Unzip stickvid-kit.zip ke root repo. PENTING: git reset workflow files
+# HARUS sesudah git add -A, kalau tidak workflow ikut ter-commit dan
+# GitHub menolak push (tanpa izin 'workflows').
+on:
+  workflow_dispatch: {}
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack kit
+        run: |
+          test -f stickvid-kit.zip || { echo "stickvid-kit.zip tidak ada di root"; exit 1; }
+          unzip -o -q stickvid-kit.zip
+          rm -f stickvid-kit.zip
+          mkdir -p workflows-copy
+          cp -f .github/workflows/render-stickvid.yml workflows-copy/render-stickvid.yml 2>/dev/null || true
+          cp -f .github/workflows/unpack-stickvid.yml workflows-copy/unpack-stickvid.yml 2>/dev/null || true
+          git config user.name "muse-bot"
+          git config user.email "muse-bot@users.noreply.github.com"
+          git add -A
+          git reset -q -- .github/workflows/
+          git checkout -- .github/workflows/
+          git status --short
+          git commit -m "Unpack stickvid kit" || echo "nothing to commit"
+          git push
