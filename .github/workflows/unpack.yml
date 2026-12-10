@@ -8,13 +8,12 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: List zip contents
+      - name: Read zipped workflows
         run: |
-          ls -la
-          unzip -l stickvid-kit.zip
           unzip -o stickvid-kit.zip
-          echo '--- after unzip ---'
-          find . -maxdepth 4 -type f | sort
-          echo '--- workflows-copy ---'
-          ls -la workflows-copy 2>/dev/null || echo 'no workflows-copy'
-          ls -la .github/workflows 2>/dev/null || echo 'no .github/workflows'
+          echo '=== render-stickvid.yml ==='
+          cat .github/workflows/render-stickvid.yml
+          echo '=== unpack-stickvid.yml ==='
+          cat .github/workflows/unpack-stickvid.yml
+          echo '=== package.json ==='
+          cat package.json
