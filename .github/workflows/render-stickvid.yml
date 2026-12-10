@@ -1,0 +1,39 @@
+name: Render Stickvid demo
+# Engine stickvid (Three.js + Playwright Chromium), BUKAN Remotion.
+# Satu job merender seluruh video 14,4 dtk (432 frame) sekaligus —
+# tidak ada chunk 12 bagian karena render.mjs merender satu proses
+# utuh dan durasinya pendek. Isi story tidak diubah.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = 1 frame still, full = mp4 lengkap"
+        type: choice
+        options: [test, full]
+        default: full
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install ffmpeg + deps
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install deps + Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Render test still
+        if: inputs.mode == 'test'
+        run: node render.mjs stories/demo.js --still 4.2 --out out/demo_still.png
+      - name: Render full
+        if: inputs.mode == 'full'
+        run: node render.mjs stories/demo.js --audio vo_final.mp3 --out out/demo.mp4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode == 'test' && 'stickvid-test' || 'stickvid-full' }}
+          path: out/
+          retention-days: 5
